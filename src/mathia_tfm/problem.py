@@ -1,4 +1,4 @@
-﻿"""Modelo biobjetivo de asignación y reparación de la restricción temporal."""
+"""Modelo biobjetivo de asignación y reparación de la restricción temporal."""
 
 import numpy as np
 from pymoo.core.problem import ElementwiseProblem
@@ -7,32 +7,63 @@ from pymoo.core.repair import Repair
 from .config import DIAGNOSTICS, T_MAX
 
 
+def resource_delta(resource, student):
+    """Desajuste de curso y nivel de una actividad respecto al estudiante."""
+    area = resource["area"]
+    delta = (
+        int(resource["course"]) - student["course"]
+        + int(resource["level"]) - student["L"][area]
+    )
+
+    if delta < 0:
+        raise ValueError(
+            "El recurso está por debajo del nivel permitido para el estudiante."
+        )
+
+    return delta
+
+
+def objective_weights(resources, student, pair):
+    """Aportación de cada actividad a cada objetivo: matriz de forma (2, n).
+
+    La aportación de la actividad i al objetivo k es
+    (1 / GE_j) * s_k / (s_k + Δ_i), donde j es el área de la actividad.
+    """
+    weights = np.zeros((len(pair), len(resources)))
+
+    for i, resource in enumerate(resources):
+        delta = resource_delta(resource, student)
+        ge = student["GE"][resource["area"]]
+
+        for k, diagnosis in enumerate(pair):
+            s = DIAGNOSTICS[diagnosis]
+            weights[k, i] = (1 / ge) * s / (s + delta)
+
+    return weights
+
+
 def objective_values(x, resources, student, pair):
     """Calcula la utilidad de la selección para cada uno de los dos diagnósticos."""
-    x = np.asarray(x, dtype=bool)
-    values = np.zeros(2)
+    return objective_values_from_weights(
+        x, objective_weights(resources, student, pair)
+    )
 
-    for objective_index, diagnosis in enumerate(pair):
-        s = DIAGNOSTICS[diagnosis]
 
-        for selected, resource in zip(x, resources):
-            if not selected:
-                continue
+def objective_values_from_weights(x, weights):
+    """Suma las aportaciones de las actividades seleccionadas.
 
-            area = resource["area"]
-            delta = (
-                int(resource["course"]) - student["course"]
-                + int(resource["level"]) - student["L"][area]
-            )
+    Se suma en orden y de una en una, como en la versión original del código,
+    para obtener exactamente los mismos valores en coma flotante. Por eso no
+    se usa ``np.sum`` ni ``sum``, que redondean de otra manera.
+    """
+    selected = np.flatnonzero(np.asarray(x, dtype=bool))
+    values = np.zeros(weights.shape[0])
 
-            if delta < 0:
-                raise ValueError(
-                    "El recurso está por debajo del nivel permitido para el estudiante."
-                )
-
-            values[objective_index] += (
-                (1 / student["GE"][area]) * s / (s + delta)
-            )
+    for k in range(weights.shape[0]):
+        total = 0.0
+        for value in weights[k, selected].tolist():
+            total += value
+        values[k] = total
 
     return values
 
@@ -49,6 +80,8 @@ class AllocationProblem(ElementwiseProblem):
             [resource["time"] for resource in self.resources],
             dtype=float,
         )
+        # Las aportaciones no cambian durante la búsqueda: se calculan una vez.
+        self.weights = objective_weights(self.resources, self.student, self.pair)
 
         super().__init__(
             n_var=len(self.resources),
@@ -61,12 +94,7 @@ class AllocationProblem(ElementwiseProblem):
 
     def _evaluate(self, x, out, *args, **kwargs):
         # pymoo minimiza por defecto; se cambia el signo para maximizar utilidades.
-        out["F"] = -objective_values(
-            x,
-            self.resources,
-            self.student,
-            self.pair,
-        )
+        out["F"] = -objective_values_from_weights(x, self.weights)
 
         # En pymoo, una restricción es factible cuando G <= 0.
         out["G"] = float(np.sum(self.times * np.asarray(x, dtype=bool)) - T_MAX)

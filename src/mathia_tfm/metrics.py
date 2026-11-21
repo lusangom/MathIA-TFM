@@ -1,4 +1,6 @@
-﻿import numpy as np
+﻿"""Normalización, indicadores de calidad y contrastes estadísticos."""
+
+import numpy as np
 from scipy.stats import wilcoxon
 
 

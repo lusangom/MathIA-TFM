@@ -16,12 +16,27 @@ N_CATALOGUE = 1000
 T_MAX = 8100
 STUDENT_COURSE = 2
 
+# Catálogos del bloque E1: intervalos semiabiertos [mínimo, máximo) en minutos,
+# con la misma media (149,5) y distinta variedad. A cada actividad se le asigna
+# un único cuantil aleatorio (semilla DURATION_SEED) que se escala a cada
+# intervalo, de modo que entre catálogos solo cambia la amplitud.
 DURATIONS = {
-    "corto": (60, 120),
-    "medio": (120, 180),
-    "largo": (180, 240),
+    "variedad_baja": (120, 180),
+    "variedad_media": (90, 210),
+    "variedad_alta": (60, 240),
 }
+DURATION_LABELS = {
+    "variedad_baja": "poca variedad",
+    "variedad_media": "variedad media",
+    "variedad_alta": "mucha variedad",
+}
+DURATION_SEED = 700
 
+# Catálogo del caso de referencia (control), que también usan E2 y E3.
+REFERENCE_CATALOGUE = "variedad_alta"
+
+# Evaluación global GE_j por área: (mínimo, máximo, semilla). Un GE bajo indica
+# más necesidad de refuerzo; por eso el perfil «alta» tiene los GE más bajos.
 PROFILES = {
     "alta": (1, 5, 11),
     "media": (6, 10, 22),
@@ -32,8 +47,22 @@ ALGORITHMS = ["NSGA-II", "SPEA2", "SMS-EMOA"]
 POP_SIZE = 100
 MAX_EVALS = 30_000
 N_RUNS = 30
+
+# Semilla de cada run del bloque principal: BASE_SEED + 1000 * i + r,
+# con i = 0, ..., 9 (orden de las instancias) y r = 1, ..., 30.
 BASE_SEED = 2026
 
 P_CROSS = 0.8
 P_MUTATION = 1.0
 CONTROL_PAIR = ("AACC", "Discalculia")
+
+# Bloque de robustez: tres réplicas nuevas de catálogo y perfiles para dos
+# condiciones. Semilla de cada run:
+# ROBUST_BASE_SEED + 10_000 * réplica + desplazamiento de la condición + r.
+ROBUST_DATA_SEEDS = [81001, 81002, 81003]
+ROBUST_CONDITIONS = {
+    "control": {"catalogue": "variedad_alta", "profile": "media", "seed_offset": 0},
+    "E2_alta": {"catalogue": "variedad_alta", "profile": "alta", "seed_offset": 1_000},
+}
+ROBUST_RUNS = 10
+ROBUST_BASE_SEED = 910_000

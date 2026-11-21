@@ -1,4 +1,4 @@
-﻿"""Configuración de los algoritmos para extraer sus frentes."""
+"""Configuración de los algoritmos para extraer sus frentes."""
 
 import numpy as np
 from pymoo.algorithms.moo.nsga2 import NSGA2
@@ -65,13 +65,18 @@ def make_algorithm(name, initial_individuals, problem):
     if name == "SPEA2":
         return SPEA2(**common)
 
+    # SMS-EMOA es de estado estacionario: un descendiente por iteración.
     return SMSEMOA(**common, n_offsprings=1)
 
 
-def run_algorithm(problem, name, initial_individuals, seed, max_evals):
-    """Ejecuta un algoritmo y registra el HV en cada iteración."""
+def run_algorithm(problem, name, initial_individuals, seed, max_evals,
+                  hv_record_every=100):
+    """Ejecuta un algoritmo y registra el HV cada ``hv_record_every`` evaluaciones."""
     algorithm = make_algorithm(name, initial_individuals, problem)
-    callback = HVProgressCallback(reference_point=[0.0, 0.0])
+    callback = HVProgressCallback(
+        reference_point=[0.0, 0.0],
+        record_every=hv_record_every,
+    )
 
     result = minimize(
         problem=problem,
@@ -83,6 +88,7 @@ def run_algorithm(problem, name, initial_individuals, seed, max_evals):
     )
 
     # pymoo trabaja con una copia del algoritmo; el callback queda en result.
+    result.algorithm.callback.finalize(result.algorithm)
     hv_history = result.algorithm.callback.records
 
     return result, hv_history
