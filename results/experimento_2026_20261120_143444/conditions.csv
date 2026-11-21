@@ -1,0 +1,13 @@
+block,condition,instance_id
+E1,Catálogo con poca variedad,E1_variedad_baja
+E1,Catálogo con variedad media,E1_variedad_media
+E1,Catálogo con mucha variedad,control
+E2,Perfil alta,E2_alta
+E2,Perfil media,control
+E2,Perfil baja,E2_baja
+E3,Pareja AACC + Dislexia,E3_AACC_Dislexia
+E3,Pareja AACC + TDAH,E3_AACC_TDAH
+E3,Pareja AACC + Discalculia,control
+E3,Pareja Dislexia + TDAH,E3_Dislexia_TDAH
+E3,Pareja Dislexia + Discalculia,E3_Dislexia_Discalculia
+E3,Pareja TDAH + Discalculia,E3_TDAH_Discalculia
