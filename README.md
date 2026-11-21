@@ -1,95 +1,111 @@
 ﻿# TFM MathIA
 
-CÃ³digo y experimentos del Trabajo Fin de MÃ¡ster sobre selecciÃ³n personalizada de recursos educativos mediante optimizaciÃ³n multiobjetivo.
+Código y experimentos del Trabajo Fin de Máster sobre selección personalizada de actividades de refuerzo de Matemáticas mediante optimización multiobjetivo.
 
 ## Objetivo
 
-El proyecto estudia cÃ³mo seleccionar actividades educativas para un perfil de estudiante. Cada actividad se describe mediante su curso, Ã¡rea matemÃ¡tica, nivel de dificultad, tipo (teorÃ­a o prÃ¡ctica) y duraciÃ³n.
+El proyecto estudia cómo seleccionar un conjunto de actividades educativas para un estudiante con dos diagnósticos. Cada actividad tiene un curso, un área matemática, un nivel de dificultad, un tipo (teoría o práctica) y una duración.
 
-Para cada instancia se consideran dos diagnÃ³sticos y se optimizan simultÃ¡neamente las utilidades asociadas a ambos. La selecciÃ³n estÃ¡ sujeta a un presupuesto mÃ¡ximo de **8.100 minutos**.
+Se maximizan a la vez las utilidades de la selección para los dos diagnósticos:
 
-La funciÃ³n objetivo sigue la formulaciÃ³n del cÃ³digo del profesor. Como `pymoo` minimiza por defecto, el problema devuelve el negativo de cada utilidad.
+```
+f_k(x) = Σ_i x_i · (1 / GE_{a_i}) · s_k / (s_k + Δ_i),   k = 1, 2
+Δ_i = (c_i − c) + (ℓ_i − L_{a_i})
+```
+
+`GE_j` es la evaluación global del estudiante en el área `j` (un valor bajo indica más necesidad), `s_k` el factor del diagnóstico y `Δ_i` el desajuste de curso y nivel de la actividad. La selección no puede superar **8.100 minutos**. Se comparan tres algoritmos evolutivos multiobjetivo de `pymoo`: NSGA-II, SPEA2 y SMS-EMOA.
 
 ## Estructura del proyecto
 
-- `src/mathia_tfm/`: configuraciÃ³n, generaciÃ³n de datos sintÃ©ticos, formulaciÃ³n del problema, algoritmos y seguimiento del hipervolumen.
-- `notebooks/01_experimentacion.ipynb`: experimentaciÃ³n y anÃ¡lisis de convergencia.
-- `data/`: espacio reservado para datos de entrada o instrucciones de generaciÃ³n.
-- `results/`: resultados de las ejecuciones. Los historiales de hipervolumen se guardan comprimidos.
-- `docs/`: documentaciÃ³n del protocolo experimental y de las decisiones del proyecto.
+| Ruta | Contenido |
+| --- | --- |
+| `notebooks/experimentacion.ipynb` | Notebook del experimento: modelo, algoritmos, ejecución, análisis, asignación concreta y robustez |
+| `src/mathia_tfm/config.py` | Parámetros del experimento, diagnósticos y semillas |
+| `src/mathia_tfm/data.py` | Catálogos y perfiles sintéticos, filtro de elegibilidad e instancias |
+| `src/mathia_tfm/problem.py` | Objetivos, restricción temporal y reparación |
+| `src/mathia_tfm/algorithms.py` | Población inicial, NSGA-II, SPEA2, SMS-EMOA y extracción de frentes |
+| `src/mathia_tfm/monitoring.py` | Seguimiento del hipervolumen durante la búsqueda |
+| `src/mathia_tfm/metrics.py` | Normalización, IGD+, Wilcoxon y ajuste de Holm |
+| `src/mathia_tfm/analysis.py` | HV e IGD+ por run, contrastes y rangos a partir de los CSV |
+| `docs/protocolo_experimental.md` | Protocolo experimental |
+| `results/` | Una carpeta por ejecución (ver más abajo) |
 
-## DiseÃ±o experimental
+El notebook importa todo el código de `src/mathia_tfm/`. En las partes principales (modelo y algoritmos) muestra el código de cada función tal como está en su fichero y lo explica paso a paso.
 
-El diseÃ±o contempla **12 condiciones**, distribuidas en tres bloques:
+## Diseño experimental
 
-1. **DuraciÃ³n del catÃ¡logo:** corto, medio y largo.
-2. **Perfil del estudiante:** necesidad baja, media y alta.
-3. **Pareja diagnÃ³stica:** las seis parejas posibles entre AACC, Dislexia, TDAH y Discalculia. El perfil ordinario queda fuera de este bloque.
+El diseño contiene **12 condiciones** en tres bloques. En cada bloque se cambia un factor y los demás se dejan como en el caso de referencia (catálogo con mucha variedad, perfil medio y pareja AACC–Discalculia):
 
-La condiciÃ³n de control es compartida por los tres bloques. Por ello, las 12 condiciones corresponden a **10 instancias Ãºnicas**. El control se ejecuta una sola vez por semilla y sus resultados se vinculan con cada bloque mediante `conditions.csv`.
+1. **E1 · Variedad de las duraciones:** catálogos con poca variedad `[120, 180)`, con variedad media `[90, 210)` y con mucha variedad `[60, 240)` minutos, todos con la misma media.
+2. **E2 · Perfil del estudiante:** necesidad alta (GE 1–5), media (GE 6–10) y baja (GE 11–15).
+3. **E3 · Pareja diagnóstica:** las seis parejas entre AACC (1,0), Dislexia (0,7), TDAH (0,6) y Discalculia (0,5).
 
-### ConfiguraciÃ³n principal
+El caso de referencia es común a los tres bloques, así que las 12 condiciones son **10 instancias únicas**.
 
-Los parÃ¡metros se definen en `src/mathia_tfm/config.py`.
-
-| ParÃ¡metro | Valor |
+| Parámetro | Valor |
 | --- | ---: |
-| Recursos sintÃ©ticos en el catÃ¡logo base | 1.000 |
+| Actividades del catálogo base | 1.000 |
 | Presupuesto temporal | 8.100 minutos |
-| TamaÃ±o de poblaciÃ³n | 100 |
-| MÃ¡ximo de evaluaciones | 30.000 |
-| Runs independientes por instancia y algoritmo | 30 |
-| Semilla base | 2026 |
-| Probabilidad de cruce de dos puntos | 0,8 |
-| Probabilidad de mutaciÃ³n por variable | 1 / nÃºmero de variables |
+| Tamaño de población | 100 |
+| Evaluaciones por run | 30.000 |
+| Runs por instancia y algoritmo | 30 (900 en total) |
+| Semilla de cada run | `2026 + 1000·i + r` (i = 0…9, r = 1…30) |
+| Cruce de dos puntos | probabilidad 0,8 |
+| Mutación bit-flip | probabilidad por variable 1/n |
 
-Se comparan **NSGA-II, SPEA2 y SMS-EMOA**. Para cada instancia y run, los algoritmos parten de la misma poblaciÃ³n inicial. Cada ejecuciÃ³n conserva su propio frente de Pareto; no se combinan soluciones de runs distintos.
+Para cada instancia y run, los tres algoritmos parten de la misma población inicial. Cada run conserva su propio frente y no se combinan soluciones de runs distintos. HV es el indicador principal e IGD+ el complementario. Los contrastes son Wilcoxon pareado con corrección de Holm por instancia e indicador.
 
-## EjecuciÃ³n
+Además, se selecciona y describe una **asignación concreta** del caso de referencia, y el bloque de **robustez** repite el caso de referencia y `E2_alta` con tres catálogos y estudiantes nuevos (180 runs).
 
-Abre `notebooks/01_experimentacion.ipynb` en Jupyter o VS Code y selecciona el entorno de Python del proyecto. El notebook aÃ±ade `src/` a `sys.path` para importar los mÃ³dulos del repositorio.
+## Ejecución
 
-La ejecuciÃ³n estÃ¡ desactivada inicialmente:
+1. Crea el entorno e instala las dependencias:
 
-```python
-EJECUTAR_EXPERIMENTO = False
-```
+   ```powershell
+   python -m venv tfmenv
+   .\tfmenv\Scripts\Activate.ps1
+   python -m pip install -r requirements.txt
+   ```
 
-El notebook queda preparado para un piloto corto con la instancia de control, un run y 1.000 evaluaciones.
+2. Abre `notebooks/experimentacion.ipynb` en VS Code o Jupyter con ese entorno. El notebook localiza la raíz del repositorio por sí mismo.
 
-Para ejecutar el diseÃ±o completo, configura:
+3. Elige qué hacer en la celda de configuración (apartado 3.1):
 
-```python
-EJECUTAR_EXPERIMENTO = True
-INSTANCE_IDS_TO_RUN = None
-N_RUNS_TO_EXECUTE = N_RUNS
-MAX_EVALS_TO_EXECUTE = MAX_EVALS
-```
+   ```python
+   EJECUTAR_EXPERIMENTO = False   # True lanza los 900 runs (varias horas)
+   RESULTS_DIR = None             # carpeta a analizar (None = la más reciente de results/)
+   EJECUTAR_ROBUSTEZ = False      # True lanza los 180 runs de robustez
+   ```
 
-El experimento completo puede tardar bastante: incluye 10 instancias Ãºnicas, 30 runs por instancia y tres algoritmos. Antes de iniciarlo, comprueba que no haya otra ejecuciÃ³n equivalente en marcha y guarda los resultados previos.
+   Con los valores por defecto, el notebook **no** relanza el experimento: analiza la última carpeta de `results/` y vuelve a escribir en ella las tablas y figuras del análisis.
 
-## Hipervolumen y resultados
+4. Ejecuta las celdas en orden.
 
-El notebook registra el hipervolumen (HV) en cada iteraciÃ³n mediante un callback de `pymoo`. Como las utilidades se maximizan y el problema devuelve `F = -utilidad`, se utiliza el punto de referencia fijo `[0.0, 0.0]` en la escala original de `pymoo`. El parÃ¡metro `verbose=True`, por sÃ­ solo, no calcula el hipervolumen.
+## Resultados
 
-Cada lanzamiento crea una carpeta con fecha y hora dentro de `results/` y guarda los siguientes archivos:
+Cada ejecución crea `results/experimento_2026_<fecha>/` con:
 
-- `conditions.csv`: relaciÃ³n entre las 12 condiciones y las 10 instancias.
-- `run_summary.csv`: una fila por run con la semilla, el nÃºmero de evaluaciones, el tamaÃ±o del frente y el HV final.
-- `front_solutions.csv`: puntos de cada frente independiente e identificadores de los recursos seleccionados.
-- `hv_history.csv.gz`: historial completo del HV por iteraciÃ³n y run, en formato comprimido.
-- `hv_plot.csv`: historial muestreado por nÃºmero de evaluaciones para facilitar la generaciÃ³n de grÃ¡ficas.
-- `hv_convergencia_por_instancia.png`: curvas de convergencia por instancia. La mediana y el rango intercuartÃ­lico resumen los runs sin combinar sus frentes.
+| Fichero | Contenido |
+| --- | --- |
+| `conditions.csv`, `instances.csv` | Condiciones, instancias y actividades elegibles |
+| `resumen_por_run.csv` | Semilla, evaluaciones, factibilidad y tamaño del frente por run |
+| `candidatos_factibles_por_run.csv` | Objetivos y tiempo de cada solución factible de la población final |
+| `frentes_independientes_por_run.csv` | Puntos del frente de cada run, con actividades y cromosoma |
+| `hv_convergencia_por_run.csv` | HV durante la búsqueda |
+| `limites_normalizacion_por_instancia.csv` | Límites usados para normalizar cada instancia |
+| `metricas_HV_IGDplus_por_run.csv` | HV e IGD+ por run |
+| `wilcoxon_holm_por_instancia.csv`, `rangos_por_instancia.csv` | Contrastes y rangos |
+| `distribucion_HV.png`, `distribucion_IGDplus.png`, `convergencia_HV.png` | Figuras de los indicadores |
+| `frentes_caso_referencia.png`, `frentes_mejor_run_HV.png`, `frentes_E1.png`, `frentes_E2.png`, `frentes_E3.png` | Figuras de los frentes de Pareto |
+| `asignacion_*.csv`, `asignacion_analisis.png` | Asignación escogida y su descripción (A1–A6) |
+| `robustez/` | Resultados del bloque de robustez |
 
-## Entorno de Python
+`results/experimento_2026_20261120_143444/` contiene la ejecución completa (900 runs y 180 de robustez).
 
-El proyecto utiliza Python y los siguientes paquetes:
+Al leer estos CSV con pandas, usa `mathia_tfm.analysis.read_results_csv` (o `dtype={"chromosome": str, "selected_ids": str}`). Si no, pandas convierte el cromosoma en un número y se pierden los ceros iniciales.
 
-- `pymoo`
-- `numpy`
-- `pandas`
-- `matplotlib`
-- `jupyter`
+Todos los ficheros de la ejecución están en el repositorio, así que el notebook se puede abrir y analizar sin volver a ejecutar los runs.
 
-TodavÃ­a no hay un archivo de dependencias con versiones fijadas. Se aÃ±adirÃ¡ cuando se capture la versiÃ³n del entorno utilizado para los experimentos.
+## Entorno
 
+Python 3.12 con las versiones de `requirements.txt`: `numpy`, `pandas`, `matplotlib`, `scipy`, `pymoo` e `ipykernel`.
