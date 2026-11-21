@@ -1,0 +1,2 @@
+# Los notebooks se guardan siempre con saltos de línea LF para evitar diffs falsos en Windows.
+*.ipynb text eol=lf
