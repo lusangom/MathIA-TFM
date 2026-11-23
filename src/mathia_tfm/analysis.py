@@ -1,6 +1,7 @@
-"""Cálculo de indicadores por run y contrastes entre algoritmos.
+"""Fichero analysis.py.
 
-Estas funciones trabajan con las tablas que guarda el notebook de
+Contiene el cálculo de los indicadores de cada run y los contrastes entre
+algoritmos. Estas funciones trabajan con las tablas que guarda el notebook de
 experimentación (resumen por run, candidatos factibles y frentes), de modo que
 el análisis se puede repetir a partir de los CSV sin volver a ejecutar runs.
 """
@@ -16,33 +17,52 @@ from .metrics import holm_adjust, igd_plus, safe_wilcoxon_paired, to_losses
 
 HV_REFERENCE = np.array([1.1, 1.1])
 
-# Sentido de cada indicador: True si un valor menor es mejor.
+# Sentido de cada indicador: True si un valor menor es mejor
 LOWER_IS_BETTER = {"HV": False, "IGD_plus": True}
 
 CSV_TEXT_COLUMNS = {"chromosome": str, "selected_ids": str}
 
 
 def read_results_csv(path):
-    """Lee un CSV de resultados conservando cromosomas e IDs como texto.
+    """Función leer CSV de resultados.
 
-    Sin ``dtype=str``, pandas convierte «0010…» en un número y se pierden los
-    ceros iniciales del cromosoma.
+    Función usada para leer un CSV de resultados conservando los cromosomas y
+    los identificadores como texto. Sin ``dtype=str``, pandas convierte
+    «0010…» en un número y se pierden los ceros iniciales del cromosoma.
+
+    Args:
+        path (Path): Ruta del fichero CSV.
+
+    Returns:
+        pd.DataFrame: Tabla con los resultados.
     """
     return pd.read_csv(path, dtype=CSV_TEXT_COLUMNS)
 
 
 def compute_run_metrics(instances, df_runs, df_candidates, df_fronts):
-    """HV e IGD+ de cada run.
+    """Función indicadores de cada run.
 
-    Dentro de cada instancia todos los algoritmos comparten la normalización:
-    los límites se calculan con los candidatos factibles de todos sus runs. La
-    referencia de IGD+ es la unión no dominada de esos candidatos; solo se usa
-    para calcular la métrica y nunca se presenta como frente de un run.
+    Función usada para calcular el HV y el IGD+ del frente de cada run. Dentro
+    de cada instancia, todos los algoritmos comparten la normalización: los
+    límites se calculan con los candidatos factibles de todos sus runs. La
+    referencia del IGD+ es el conjunto de soluciones no dominadas de esos
+    candidatos. Solo se usa para calcular el indicador y nunca se presenta
+    como el frente de un run.
+
+    Args:
+        instances (dict): Instancias del experimento.
+        df_runs (pd.DataFrame): Resumen de cada run.
+        df_candidates (pd.DataFrame): Soluciones factibles de cada run.
+        df_fronts (pd.DataFrame): Puntos del frente de cada run.
+
+    Returns:
+        tuple: Tabla con los límites de normalización de cada instancia y tabla con el HV y el IGD+ de cada run.
     """
     bounds_rows, metric_rows = [], []
     hv_indicator = HV(ref_point=HV_REFERENCE)
 
     for instance_id in instances:
+        # Límites de normalización de la instancia
         candidates = df_candidates[df_candidates.instance_id == instance_id]
         all_F = candidates[["f1", "f2"]].to_numpy(dtype=float)
         lower, upper = all_F.min(axis=0), all_F.max(axis=0)
@@ -52,6 +72,7 @@ def compute_run_metrics(instances, df_runs, df_candidates, df_fronts):
             "f2_min": lower[1], "f2_max": upper[1],
         })
 
+        # Frente de referencia para el IGD+
         all_losses = to_losses(all_F, lower, upper)
         indices = unique_front_indices(-all_losses)
         reference = np.unique(np.round(all_losses[indices], 12), axis=0)
@@ -59,6 +80,7 @@ def compute_run_metrics(instances, df_runs, df_candidates, df_fronts):
         runs = df_runs[df_runs.instance_id == instance_id].set_index(["algorithm", "run"])
         fronts = df_fronts[df_fronts.instance_id == instance_id]
 
+        # HV e IGD+ del frente de cada run
         for (algorithm, run), group in fronts.groupby(["algorithm", "run"]):
             front_F = group.sort_values("front_point")[["f1", "f2"]].to_numpy(float)
             losses = to_losses(front_F, lower, upper)
@@ -77,7 +99,22 @@ def compute_run_metrics(instances, df_runs, df_candidates, df_fronts):
 
 
 def paired_tests(df_metrics, algorithms, metrics, instance_ids=None):
-    """Wilcoxon pareado por run y Holm para los pares de cada instancia e indicador."""
+    """Función contrastes por parejas.
+
+    Función usada para comparar cada pareja de algoritmos en cada instancia e
+    indicador con el test de Wilcoxon pareado por run. Los valores p de las
+    tres parejas de una misma instancia e indicador se corrigen con el ajuste
+    de Holm.
+
+    Args:
+        df_metrics (pd.DataFrame): Tabla con el HV y el IGD+ de cada run.
+        algorithms (list): Nombres de los algoritmos.
+        metrics (list): Nombres de los indicadores.
+        instance_ids (list): Instancias que se comparan (opcional, por defecto todas).
+
+    Returns:
+        pd.DataFrame: Tabla con un contraste por fila.
+    """
     if instance_ids is None:
         instance_ids = list(dict.fromkeys(df_metrics.instance_id))
 
@@ -85,6 +122,7 @@ def paired_tests(df_metrics, algorithms, metrics, instance_ids=None):
     for instance_id in instance_ids:
         part = df_metrics[df_metrics.instance_id == instance_id]
         for metric in metrics:
+            # Ponemos los runs en filas y los algoritmos en columnas para emparejarlos
             wide = (part.pivot(index="run", columns="algorithm", values=metric)
                     .reindex(columns=algorithms).sort_index())
             pair_rows = []
@@ -98,6 +136,7 @@ def paired_tests(df_metrics, algorithms, metrics, instance_ids=None):
                     "mean_diff_a_minus_b": float(np.mean(a - b)),
                     "statistic": statistic, "p_raw": p_value, "n_pairs": len(a),
                 })
+            # Corregimos los valores p de las tres parejas con el ajuste de Holm
             adjusted = holm_adjust([row["p_raw"] for row in pair_rows])
             for row, p_adj in zip(pair_rows, adjusted):
                 row["p_holm"] = float(p_adj)
@@ -108,9 +147,22 @@ def paired_tests(df_metrics, algorithms, metrics, instance_ids=None):
 
 
 def rank_tables(df_metrics, metrics):
-    """Rango de la mediana de cada algoritmo dentro de cada instancia (descriptivo)."""
+    """Función tablas de rangos.
+
+    Función usada para ordenar los algoritmos dentro de cada instancia según
+    la mediana de cada indicador (rango 1 para el mejor) y calcular su rango
+    medio. Es un resumen descriptivo, no un contraste.
+
+    Args:
+        df_metrics (pd.DataFrame): Tabla con el HV y el IGD+ de cada run.
+        metrics (list): Nombres de los indicadores.
+
+    Returns:
+        tuple: Tabla con el rango de cada algoritmo en cada instancia y tabla con su rango medio y mediano.
+    """
     tables = []
     for metric in metrics:
+        # Mediana de cada algoritmo en cada instancia y su rango dentro de la instancia
         medians = (df_metrics.groupby(["instance_id", "algorithm"])[metric]
                    .median().reset_index())
         medians["rank"] = medians.groupby("instance_id")[metric].rank(

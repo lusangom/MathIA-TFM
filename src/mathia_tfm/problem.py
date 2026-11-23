@@ -1,4 +1,9 @@
-"""Modelo biobjetivo de asignación y reparación de la restricción temporal."""
+"""Fichero problem.py.
+
+Contiene el modelo biobjetivo del trabajo: el desajuste de cada actividad, su
+aportación a los dos objetivos, la definición del problema para pymoo y la
+reparación de la restricción de tiempo.
+"""
 
 import numpy as np
 from pymoo.core.problem import ElementwiseProblem
@@ -8,7 +13,23 @@ from .config import DIAGNOSTICS, T_MAX
 
 
 def resource_delta(resource, student):
-    """Desajuste de curso y nivel de una actividad respecto al estudiante."""
+    """Función desajuste de una actividad.
+
+    Función usada para calcular el desajuste Δ de una actividad respecto al
+    estudiante. El desajuste es la diferencia de curso más la diferencia de
+    nivel en el área de la actividad.
+
+    Args:
+        resource (dict): Diccionario con el curso, el área y el nivel de la actividad.
+        student (dict): Diccionario con el curso del estudiante y su nivel en cada área.
+
+    Returns:
+        int: Desajuste de la actividad respecto al estudiante.
+
+    Raises:
+        ValueError: Si la actividad está por debajo del nivel permitido.
+    """
+    # Calculamos la diferencia de curso más la diferencia de nivel en el área
     area = resource["area"]
     delta = (
         int(resource["course"]) - student["course"]
@@ -24,13 +45,23 @@ def resource_delta(resource, student):
 
 
 def objective_weights(resources, student, pair):
-    """Aportación de cada actividad a cada objetivo: matriz de forma (2, n).
+    """Función aportación de las actividades.
 
-    La aportación de la actividad i al objetivo k es
-    (1 / GE_j) * s_k / (s_k + Δ_i), donde j es el área de la actividad.
+    Función usada para calcular lo que aporta cada actividad a cada uno de los
+    dos objetivos. La aportación de la actividad i al objetivo k es
+    (1 / GE_j) · s_k / (s_k + Δ_i), donde j es el área de la actividad.
+
+    Args:
+        resources (list): Lista de diccionarios con las actividades elegibles.
+        student (dict): Diccionario con la información del estudiante.
+        pair (tuple): Pareja de diagnósticos del estudiante.
+
+    Returns:
+        np.ndarray: Matriz de forma (2, n) con la aportación de cada actividad a cada objetivo.
     """
     weights = np.zeros((len(pair), len(resources)))
 
+    # Recorremos las actividades y calculamos su aportación a cada diagnóstico
     for i, resource in enumerate(resources):
         delta = resource_delta(resource, student)
         ge = student["GE"][resource["area"]]
@@ -43,22 +74,45 @@ def objective_weights(resources, student, pair):
 
 
 def objective_values(x, resources, student, pair):
-    """Calcula la utilidad de la selección para cada uno de los dos diagnósticos."""
+    """Función valores de los objetivos.
+
+    Función usada para calcular la utilidad de una selección para cada uno de
+    los dos diagnósticos, a partir de las actividades y del estudiante.
+
+    Args:
+        x (np.ndarray): Vector binario con un 1 en las actividades seleccionadas.
+        resources (list): Lista de diccionarios con las actividades elegibles.
+        student (dict): Diccionario con la información del estudiante.
+        pair (tuple): Pareja de diagnósticos del estudiante.
+
+    Returns:
+        np.ndarray: Vector con los valores de f1 y f2.
+    """
     return objective_values_from_weights(
         x, objective_weights(resources, student, pair)
     )
 
 
 def objective_values_from_weights(x, weights):
-    """Suma las aportaciones de las actividades seleccionadas.
+    """Función valores de los objetivos a partir de las aportaciones.
 
-    Se suma en orden y de una en una, como en la versión original del código,
-    para obtener exactamente los mismos valores en coma flotante. Por eso no
-    se usa ``np.sum`` ni ``sum``, que redondean de otra manera.
+    Función usada para sumar las aportaciones de las actividades seleccionadas
+    a cada objetivo. Se suma en orden y de una en una, como en la versión
+    original del código, para obtener exactamente los mismos valores en coma
+    flotante. Por eso no se usa ``np.sum`` ni ``sum``, que redondean de otra
+    manera.
+
+    Args:
+        x (np.ndarray): Vector binario con un 1 en las actividades seleccionadas.
+        weights (np.ndarray): Matriz de forma (2, n) con la aportación de cada actividad.
+
+    Returns:
+        np.ndarray: Vector con los valores de f1 y f2.
     """
     selected = np.flatnonzero(np.asarray(x, dtype=bool))
     values = np.zeros(weights.shape[0])
 
+    # Sumamos una a una las aportaciones de las actividades seleccionadas
     for k in range(weights.shape[0]):
         total = 0.0
         for value in weights[k, selected].tolist():
@@ -69,9 +123,18 @@ def objective_values_from_weights(x, weights):
 
 
 class AllocationProblem(ElementwiseProblem):
-    """Selección binaria con dos objetivos y un límite de tiempo."""
+    """Clase problema de selección de actividades.
+
+    Clase usada para definir el problema en pymoo: una selección binaria de
+    actividades con dos objetivos que se maximizan y una restricción de tiempo.
+    """
 
     def __init__(self, instance):
+        """Inicializa la clase con la instancia del problema.
+
+        Args:
+            instance (dict): Diccionario con las actividades elegibles, el estudiante y la pareja de diagnósticos.
+        """
         self.instance = instance
         self.resources = instance["resources"]
         self.student = instance["student"]
@@ -80,7 +143,7 @@ class AllocationProblem(ElementwiseProblem):
             [resource["time"] for resource in self.resources],
             dtype=float,
         )
-        # Las aportaciones no cambian durante la búsqueda: se calculan una vez.
+        # Las aportaciones no cambian durante la búsqueda, así que las calculamos una sola vez
         self.weights = objective_weights(self.resources, self.student, self.pair)
 
         super().__init__(
@@ -93,22 +156,49 @@ class AllocationProblem(ElementwiseProblem):
         )
 
     def _evaluate(self, x, out, *args, **kwargs):
-        # pymoo minimiza por defecto; se cambia el signo para maximizar utilidades.
+        """Función evaluar una selección.
+
+        Función usada por pymoo para evaluar una selección. Calcula los dos
+        objetivos y la restricción de tiempo y los guarda en ``out``.
+
+        Args:
+            x (np.ndarray): Vector binario con la selección.
+            out (dict): Diccionario de pymoo donde se guardan los objetivos (F) y la restricción (G).
+        """
+        # pymoo minimiza por defecto, así que cambiamos el signo para maximizar las utilidades
         out["F"] = -objective_values_from_weights(x, self.weights)
 
-        # En pymoo, una restricción es factible cuando G <= 0.
+        # En pymoo, una restricción se cumple cuando G <= 0
         out["G"] = float(np.sum(self.times * np.asarray(x, dtype=bool)) - T_MAX)
 
 
 class RepairTime(Repair):
-    """Elimina actividades al azar hasta respetar el tiempo máximo."""
+    """Clase reparación de la restricción de tiempo.
+
+    Clase usada para reparar las selecciones que superan el tiempo máximo. A
+    cada selección no factible se le quitan actividades al azar hasta que
+    cumple el límite de tiempo.
+    """
 
     def _do(self, problem, X, **kwargs):
+        """Función reparar.
+
+        Función usada por pymoo para reparar un conjunto de selecciones.
+
+        Args:
+            problem (AllocationProblem): Problema con la duración de cada actividad.
+            X (np.ndarray): Matriz con una selección por fila.
+
+        Returns:
+            np.ndarray: Matriz con las selecciones reparadas.
+        """
         X = np.asarray(X, dtype=bool).copy()
 
         for individual in X:
+            # Calculamos el tiempo total de la selección
             total_time = float(problem.times[individual].sum())
 
+            # Si supera el límite, quitamos actividades en orden aleatorio hasta cumplirlo
             if total_time > T_MAX:
                 selected_indices = np.flatnonzero(individual)
                 np.random.shuffle(selected_indices)

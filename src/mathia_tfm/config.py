@@ -1,4 +1,9 @@
-﻿"""Parámetros compartidos del experimento del TFM."""
+"""Fichero config.py.
+
+Contiene los parámetros comunes del experimento: diagnósticos y sus factores s,
+características del catálogo, límite de tiempo, catálogos de duraciones,
+perfiles de los estudiantes, configuración de los algoritmos y semillas.
+"""
 
 DIAGNOSTICS = {
     "AACC": 1.0,
@@ -56,13 +61,13 @@ P_CROSS = 0.8
 P_MUTATION = 1.0
 CONTROL_PAIR = ("AACC", "Discalculia")
 
-# Bloque de robustez: tres réplicas nuevas de catálogo y perfiles para dos
+# Comprobación con otros datos: tres réplicas nuevas de catálogo y perfiles para dos
 # condiciones. Semilla de cada run:
-# ROBUST_BASE_SEED + 10_000 * réplica + desplazamiento de la condición + r.
-ROBUST_DATA_SEEDS = [81001, 81002, 81003]
-ROBUST_CONDITIONS = {
+# OTHER_DATA_BASE_SEED + 10_000 * réplica + desplazamiento de la condición + r.
+OTHER_DATA_SEEDS = [81001, 81002, 81003]
+OTHER_DATA_CONDITIONS = {
     "control": {"catalogue": "variedad_alta", "profile": "media", "seed_offset": 0},
     "E2_alta": {"catalogue": "variedad_alta", "profile": "alta", "seed_offset": 1_000},
 }
-ROBUST_RUNS = 10
-ROBUST_BASE_SEED = 910_000
+OTHER_DATA_RUNS = 10
+OTHER_DATA_BASE_SEED = 910_000
