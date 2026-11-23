@@ -19,16 +19,17 @@ f_k(x) = Σ_i x_i · (1 / GE_{a_i}) · s_k / (s_k + Δ_i),   k = 1, 2
 
 | Ruta | Contenido |
 | --- | --- |
-| `notebooks/experimentacion.ipynb` | Notebook del experimento: modelo, algoritmos, ejecución, análisis, asignación concreta y robustez |
+| `notebooks/experimentacion.ipynb` | Notebook del experimento: modelo, algoritmos, ejecución, análisis, propuesta para un estudiante y comprobación con otros datos |
 | `src/mathia_tfm/config.py` | Parámetros del experimento, diagnósticos y semillas |
 | `src/mathia_tfm/data.py` | Catálogos y perfiles sintéticos, filtro de elegibilidad e instancias |
 | `src/mathia_tfm/problem.py` | Objetivos, restricción temporal y reparación |
 | `src/mathia_tfm/algorithms.py` | Población inicial, NSGA-II, SPEA2, SMS-EMOA y extracción de frentes |
 | `src/mathia_tfm/monitoring.py` | Seguimiento del hipervolumen durante la búsqueda |
 | `src/mathia_tfm/metrics.py` | Normalización, IGD+, Wilcoxon y ajuste de Holm |
+| `src/mathia_tfm/experiment.py` | Ejecución de los runs y guardado de los resultados en CSV |
 | `src/mathia_tfm/analysis.py` | HV e IGD+ por run, contrastes y rangos a partir de los CSV |
 | `docs/protocolo_experimental.md` | Protocolo experimental |
-| `results/` | Una carpeta por ejecución (ver más abajo) |
+| `results/experimento/` | Resultados del experimento (ver más abajo) |
 
 El notebook importa todo el código de `src/mathia_tfm/`. En las partes principales (modelo y algoritmos) muestra el código de cada función tal como está en su fichero y lo explica paso a paso.
 
@@ -45,7 +46,7 @@ El caso de referencia es común a los tres bloques, así que las 12 condiciones 
 | Parámetro | Valor |
 | --- | ---: |
 | Actividades del catálogo base | 1.000 |
-| Presupuesto temporal | 8.100 minutos |
+| Límite de tiempo | 8.100 minutos |
 | Tamaño de población | 100 |
 | Evaluaciones por run | 30.000 |
 | Runs por instancia y algoritmo | 30 (900 en total) |
@@ -55,7 +56,7 @@ El caso de referencia es común a los tres bloques, así que las 12 condiciones 
 
 Para cada instancia y run, los tres algoritmos parten de la misma población inicial. Cada run conserva su propio frente y no se combinan soluciones de runs distintos. HV es el indicador principal e IGD+ el complementario. Los contrastes son Wilcoxon pareado con corrección de Holm por instancia e indicador.
 
-Además, se selecciona y describe una **asignación concreta** del caso de referencia, y el bloque de **robustez** repite el caso de referencia y `E2_alta` con tres catálogos y estudiantes nuevos (180 runs).
+Además, se selecciona y describe una **propuesta de actividades** del caso de referencia, y la **comprobación con otros datos** repite el caso de referencia y `E2_alta` con tres catálogos y estudiantes nuevos (180 runs).
 
 ## Ejecución
 
@@ -73,17 +74,16 @@ Además, se selecciona y describe una **asignación concreta** del caso de refer
 
    ```python
    EJECUTAR_EXPERIMENTO = False   # True lanza los 900 runs (varias horas)
-   RESULTS_DIR = None             # carpeta a analizar (None = la más reciente de results/)
-   EJECUTAR_ROBUSTEZ = False      # True lanza los 180 runs de robustez
+   EJECUTAR_OTROS_DATOS = False   # True lanza los 180 runs de la comprobación con otros datos
    ```
 
-   Con los valores por defecto, el notebook **no** relanza el experimento: analiza la última carpeta de `results/` y vuelve a escribir en ella las tablas y figuras del análisis.
+   Con los valores por defecto, el notebook **no** relanza el experimento: analiza los resultados guardados en `results/experimento/` y vuelve a escribir en esa carpeta las tablas y figuras del análisis. Si se pone `True`, los resultados nuevos sustituyen a los anteriores. Como las semillas están fijadas, se obtienen los mismos resultados.
 
 4. Ejecuta las celdas en orden.
 
 ## Resultados
 
-Cada ejecución crea `results/experimento_2026_<fecha>/` con:
+Los resultados se guardan en `results/experimento/`:
 
 | Fichero | Contenido |
 | --- | --- |
@@ -97,10 +97,10 @@ Cada ejecución crea `results/experimento_2026_<fecha>/` con:
 | `wilcoxon_holm_por_instancia.csv`, `rangos_por_instancia.csv` | Contrastes y rangos |
 | `distribucion_HV.png`, `distribucion_IGDplus.png`, `convergencia_HV.png` | Figuras de los indicadores |
 | `frentes_caso_referencia.png`, `frentes_mejor_run_HV.png`, `frentes_E1.png`, `frentes_E2.png`, `frentes_E3.png` | Figuras de los frentes de Pareto |
-| `asignacion_*.csv`, `asignacion_analisis.png` | Asignación escogida y su descripción (A1–A6) |
-| `robustez/` | Resultados del bloque de robustez |
+| `propuesta_*.csv`, `propuesta_frente.png`, `propuesta_analisis.png` | Propuesta escogida y su descripción (A1–A6) |
+| `otros_datos/` | Resultados de la comprobación con otros datos |
 
-`results/experimento_2026_20261120_143444/` contiene la ejecución completa (900 runs y 180 de robustez).
+La carpeta del repositorio contiene la ejecución completa (900 runs y 180 de la comprobación con otros datos).
 
 Al leer estos CSV con pandas, usa `mathia_tfm.analysis.read_results_csv` (o `dtype={"chromosome": str, "selected_ids": str}`). Si no, pandas convierte el cromosoma en un número y se pierden los ceros iniciales.
 

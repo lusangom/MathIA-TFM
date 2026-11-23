@@ -14,9 +14,9 @@ El catálogo sintético base contiene 1.000 actividades generadas con la semilla
 
 Los perfiles tienen el curso 2 y una evaluación global por área GE_j generada con las semillas 11 (necesidad alta, GE 1–5), 22 (media, GE 6–10) y 33 (baja, GE 11–15). El nivel del estudiante en cada área es 1 si GE_j < 5, 2 si 5 ≤ GE_j < 10 y 3 si GE_j ≥ 10.
 
-Antes de optimizar se descartan las actividades cuyo nivel es inferior al nivel del estudiante en su área o cuyo curso no es el actual ni el siguiente. El presupuesto temporal es de 8.100 minutos. Los factores diagnósticos son AACC = 1,0, Dislexia = 0,7, TDAH = 0,6 y Discalculia = 0,5.
+Antes de optimizar se descartan las actividades cuyo nivel es inferior al nivel del estudiante en su área o cuyo curso no es el actual ni el siguiente. El límite de tiempo es de 8.100 minutos. Los factores diagnósticos son AACC = 1,0, Dislexia = 0,7, TDAH = 0,6 y Discalculia = 0,5.
 
-## Algoritmos y presupuesto
+## Algoritmos y número de evaluaciones
 
 Se comparan NSGA-II, SPEA2 y SMS-EMOA (este último, de estado estacionario, con un descendiente por iteración). Todos usan representación binaria, cruce de dos puntos con probabilidad 0,8, bit-flip con probabilidad del operador 1,0 y probabilidad por variable 1/n, reparación aleatoria del límite de tiempo y eliminación de duplicados. La población es de 100 individuos y el criterio de parada es un máximo de 30.000 evaluaciones.
 
@@ -28,14 +28,14 @@ Dentro de cada instancia, los objetivos se transforman en pérdidas normalizadas
 
 La comparación es pareada por instancia y run mediante Wilcoxon de rangos con signo bilateral, y Holm ajusta las tres comparaciones por pares de cada instancia e indicador, con α = 0,05. El número de puntos del frente es un diagnóstico de diversidad, no una medida de calidad.
 
-## Análisis de una asignación concreta
+## Propuesta de actividades para un estudiante
 
-Se elige el algoritmo con mejor rango medio de HV y, entre los runs 1 a 10 de ese algoritmo en el caso de referencia, el de mayor HV. Sobre su frente se aplica `HighTradeoffPoints` con los objetivos normalizados para escoger una asignación, que se describe con los análisis A1–A6: cobertura de áreas, niveles, cursos, teoría y práctica, uso del tiempo y aportación de cada área a cada objetivo.
+Se elige el algoritmo con mejor rango medio de HV y, entre los runs 1 a 10 de ese algoritmo en el caso de referencia, el de mayor HV. Sobre su frente se aplica `HighTradeoffPoints` con los objetivos normalizados para escoger una propuesta, que se describe con los análisis A1–A6: cobertura de áreas, niveles, cursos, teoría y práctica, uso del tiempo y aportación de cada área a cada objetivo.
 
-## Robustez
+## Comprobación con otros datos
 
 Se repiten el caso de referencia y `E2_alta` con tres réplicas nuevas de datos (semillas 81001, 81002 y 81003): cada réplica tiene su propio catálogo base, sus duraciones y su estudiante. Se ejecutan 10 runs por algoritmo y réplica: 180 ejecuciones. La semilla de cada run es `910000 + 10000·réplica + desplazamiento + r`, con desplazamiento 0 para el caso de referencia y 1.000 para `E2_alta`. Los resultados se analizan dentro de cada instancia replicada y no se agregan frentes entre ejecuciones.
 
 ## Estado
 
-- Bloque principal y robustez ejecutados el 20-11-2026 (`results/experimento_2026_20261120_143444/`).
+- Bloque principal y comprobación con otros datos ejecutados (`results/experimento/`).
