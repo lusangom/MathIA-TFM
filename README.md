@@ -1,4 +1,4 @@
-﻿# TFM MathIA
+# TFM MathIA
 
 Código y experimentos del Trabajo Fin de Máster sobre selección personalizada de actividades de refuerzo de Matemáticas mediante optimización multiobjetivo.
 
@@ -31,7 +31,7 @@ f_k(x) = Σ_i x_i · (1 / GE_{a_i}) · s_k / (s_k + Δ_i),   k = 1, 2
 | `docs/protocolo_experimental.md` | Protocolo experimental |
 | `results/experimento/` | Resultados del experimento (ver más abajo) |
 
-El notebook importa todo el código de `src/mathia_tfm/`. En las partes principales (modelo y algoritmos) muestra el código de cada función tal como está en su fichero y lo explica paso a paso.
+El notebook importa todo el código de `src/mathia_tfm/` y, en cada apartado, explica qué hace cada función e indica en qué fichero se encuentra.
 
 ## Diseño experimental
 
@@ -41,7 +41,7 @@ El diseño contiene **12 condiciones** en tres bloques. En cada bloque se cambia
 2. **E2 · Perfil del estudiante:** necesidad alta (GE 1–5), media (GE 6–10) y baja (GE 11–15).
 3. **E3 · Pareja diagnóstica:** las seis parejas entre AACC (1,0), Dislexia (0,7), TDAH (0,6) y Discalculia (0,5).
 
-El caso de referencia es común a los tres bloques, así que las 12 condiciones son **10 instancias únicas**.
+El caso de referencia es común a los tres bloques, por lo que las 12 condiciones son **10 instancias únicas**.
 
 | Parámetro | Valor |
 | --- | ---: |
@@ -54,7 +54,7 @@ El caso de referencia es común a los tres bloques, así que las 12 condiciones 
 | Cruce de dos puntos | probabilidad 0,8 |
 | Mutación bit-flip | probabilidad por variable 1/n |
 
-Para cada instancia y run, los tres algoritmos parten de la misma población inicial. Cada run conserva su propio frente y no se combinan soluciones de runs distintos. HV es el indicador principal e IGD+ el complementario. Los contrastes son Wilcoxon pareado con corrección de Holm por instancia e indicador.
+Para cada instancia y run, los tres algoritmos parten de la misma población inicial. Cada run conserva su propio frente y no se combinan soluciones de runs distintos. HV es el indicador principal e IGD+ el complementario. Los algoritmos se comparan con el *Wilcoxon signed-rank test* pareado y la corrección de Holm, por instancia e indicador.
 
 Además, se selecciona y describe una **propuesta de actividades** del caso de referencia, y la **comprobación con otros datos** repite el caso de referencia y `E2_alta` con tres catálogos y estudiantes nuevos (180 runs).
 
@@ -105,7 +105,7 @@ La carpeta del repositorio contiene la ejecución completa (900 runs y 180 de la
 
 Al leer estos CSV con pandas, usa `mathia_tfm.analysis.read_results_csv` (o `dtype={"chromosome": str, "selected_ids": str}`). Si no, pandas convierte el cromosoma en un número y se pierden los ceros iniciales.
 
-Todos los ficheros de la ejecución están en el repositorio, así que el notebook se puede abrir y analizar sin volver a ejecutar los runs.
+Todos los ficheros de la ejecución están en el repositorio, de modo que el notebook se puede abrir y analizar sin volver a ejecutar los runs.
 
 ## Entorno
 
