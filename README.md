@@ -95,6 +95,7 @@ Los resultados se guardan en `results/experimento/`:
 | `limites_normalizacion_por_instancia.csv` | Límites usados para normalizar cada instancia |
 | `metricas_HV_IGDplus_por_run.csv` | HV e IGD+ por run |
 | `wilcoxon_holm_por_instancia.csv`, `rangos_por_instancia.csv` | Contrastes y rangos |
+| `duraciones_E1.png` | Duración de las actividades en los tres catálogos de E1 |
 | `distribucion_HV.png`, `distribucion_IGDplus.png`, `convergencia_HV.png` | Figuras de los indicadores |
 | `frentes_caso_referencia.png`, `frentes_mejor_run_HV.png`, `frentes_E1.png`, `frentes_E2.png`, `frentes_E3.png` | Figuras de los frentes de Pareto |
 | `propuesta_*.csv`, `propuesta_frente.png`, `propuesta_analisis.png` | Propuesta escogida y su descripción (A1–A6) |
