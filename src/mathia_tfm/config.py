@@ -23,8 +23,9 @@ STUDENT_COURSE = 2
 
 # Catálogos del bloque E1: intervalos semiabiertos [mínimo, máximo) en minutos,
 # con la misma media (149,5) y distinta variedad. A cada actividad se le asigna
-# un único cuantil aleatorio (semilla DURATION_SEED) que se escala a cada
-# intervalo, de modo que entre catálogos solo cambia la amplitud.
+# un único número aleatorio entre 0 y 1 (semilla DURATION_SEED), que indica la
+# posición de su duración dentro del intervalo y es el mismo en los tres
+# catálogos, de modo que entre catálogos solo cambia la amplitud.
 DURATIONS = {
     "variedad_baja": (120, 180),
     "variedad_media": (90, 210),
@@ -41,7 +42,7 @@ DURATION_SEED = 700
 REFERENCE_CATALOGUE = "variedad_alta"
 
 # Evaluación global GE_j por área: (mínimo, máximo, semilla). Un GE bajo indica
-# más necesidad de refuerzo; por eso el perfil «alta» tiene los GE más bajos.
+# más necesidad de refuerzo, de modo que el perfil «alta» tiene los GE más bajos.
 PROFILES = {
     "alta": (1, 5, 11),
     "media": (6, 10, 22),

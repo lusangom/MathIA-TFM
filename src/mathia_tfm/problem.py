@@ -1,7 +1,7 @@
 """Fichero problem.py.
 
 Contiene el modelo biobjetivo del trabajo: el desajuste de cada actividad, su
-aportación a los dos objetivos, la definición del problema para pymoo y la
+utilidad para los dos objetivos, la definición del problema para pymoo y la
 reparación de la restricción de tiempo.
 """
 
@@ -38,18 +38,18 @@ def resource_delta(resource, student):
 
     if delta < 0:
         raise ValueError(
-            "El recurso está por debajo del nivel permitido para el estudiante."
+            "La actividad está por debajo del nivel permitido para el estudiante."
         )
 
     return delta
 
 
 def objective_weights(resources, student, pair):
-    """Función aportación de las actividades.
+    """Función utilidad de las actividades.
 
-    Función usada para calcular lo que aporta cada actividad a cada uno de los
-    dos objetivos. La aportación de la actividad i al objetivo k es
-    (1 / GE_j) · s_k / (s_k + Δ_i), donde j es el área de la actividad.
+    Función usada para calcular la utilidad de cada actividad para cada uno de
+    los dos objetivos. La utilidad de la actividad i para el objetivo k es
+    u_ik = (1 / GE_j) · s_k / (s_k + Δ_i), donde j es el área de la actividad.
 
     Args:
         resources (list): Lista de diccionarios con las actividades elegibles.
@@ -57,11 +57,11 @@ def objective_weights(resources, student, pair):
         pair (tuple): Pareja de diagnósticos del estudiante.
 
     Returns:
-        np.ndarray: Matriz de forma (2, n) con la aportación de cada actividad a cada objetivo.
+        np.ndarray: Matriz de forma (2, n) con la utilidad de cada actividad para cada objetivo.
     """
     weights = np.zeros((len(pair), len(resources)))
 
-    # Recorremos las actividades y calculamos su aportación a cada diagnóstico
+    # Recorremos las actividades y calculamos su utilidad para cada diagnóstico
     for i, resource in enumerate(resources):
         delta = resource_delta(resource, student)
         ge = student["GE"][resource["area"]]
@@ -94,17 +94,17 @@ def objective_values(x, resources, student, pair):
 
 
 def objective_values_from_weights(x, weights):
-    """Función valores de los objetivos a partir de las aportaciones.
+    """Función valores de los objetivos a partir de las utilidades.
 
-    Función usada para sumar las aportaciones de las actividades seleccionadas
-    a cada objetivo. Se suma en orden y de una en una, como en la versión
-    original del código, para obtener exactamente los mismos valores en coma
-    flotante. Por eso no se usa ``np.sum`` ni ``sum``, que redondean de otra
-    manera.
+    Función usada para sumar las utilidades de las actividades seleccionadas
+    para cada objetivo. Se suman en orden y de una en una, de modo que los
+    valores en coma flotante coinciden exactamente con los guardados en los
+    resultados del experimento. Por ello no se usa ``np.sum`` ni ``sum``, que
+    suman en otro orden y pueden diferir en el último decimal.
 
     Args:
         x (np.ndarray): Vector binario con un 1 en las actividades seleccionadas.
-        weights (np.ndarray): Matriz de forma (2, n) con la aportación de cada actividad.
+        weights (np.ndarray): Matriz de forma (2, n) con la utilidad de cada actividad.
 
     Returns:
         np.ndarray: Vector con los valores de f1 y f2.
@@ -112,7 +112,7 @@ def objective_values_from_weights(x, weights):
     selected = np.flatnonzero(np.asarray(x, dtype=bool))
     values = np.zeros(weights.shape[0])
 
-    # Sumamos una a una las aportaciones de las actividades seleccionadas
+    # Sumamos una a una las utilidades de las actividades seleccionadas
     for k in range(weights.shape[0]):
         total = 0.0
         for value in weights[k, selected].tolist():
@@ -143,7 +143,7 @@ class AllocationProblem(ElementwiseProblem):
             [resource["time"] for resource in self.resources],
             dtype=float,
         )
-        # Las aportaciones no cambian durante la búsqueda, así que las calculamos una sola vez
+        # Las utilidades no cambian durante la búsqueda, por lo que las calculamos una sola vez
         self.weights = objective_weights(self.resources, self.student, self.pair)
 
         super().__init__(
@@ -165,7 +165,7 @@ class AllocationProblem(ElementwiseProblem):
             x (np.ndarray): Vector binario con la selección.
             out (dict): Diccionario de pymoo donde se guardan los objetivos (F) y la restricción (G).
         """
-        # pymoo minimiza por defecto, así que cambiamos el signo para maximizar las utilidades
+        # pymoo minimiza por defecto, por lo que cambiamos el signo para maximizar las utilidades
         out["F"] = -objective_values_from_weights(x, self.weights)
 
         # En pymoo, una restricción se cumple cuando G <= 0

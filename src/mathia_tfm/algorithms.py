@@ -40,7 +40,7 @@ def initial_population(problem, seed, pop_size=POP_SIZE):
     """
     rng = np.random.default_rng(seed)
 
-    # RepairTime mezcla las actividades con el generador global de NumPy, así que también lo fijamos
+    # RepairTime mezcla las actividades con el generador global de NumPy, por lo que también lo fijamos
     np.random.seed(seed)
     repair = RepairTime()
 
@@ -145,7 +145,7 @@ def run_algorithm(problem, name, initial_individuals, seed, max_evals,
         verbose=False,
     )
 
-    # pymoo trabaja con una copia del algoritmo, así que el registro del HV está en result
+    # pymoo trabaja con una copia del algoritmo, por lo que el registro del HV está en result
     result.algorithm.callback.finalize(result.algorithm)
     hv_history = result.algorithm.callback.records
 

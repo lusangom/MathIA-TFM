@@ -60,16 +60,16 @@ def with_duration(base_resources, name, seed=DURATION_SEED):
     """Función añadir duraciones.
 
     Función usada para añadir la duración de cada actividad según el catálogo
-    ``name``. Cada actividad recibe un cuantil q en [0, 1) generado con
-    ``seed``, y su duración es ``mínimo + floor(q · (máximo - mínimo))``. Con
-    la misma semilla, los tres catálogos usan los mismos cuantiles, así que
-    solo cambia la amplitud del intervalo y cada actividad mantiene su
-    posición.
+    ``name``. Cada actividad recibe un número aleatorio q en [0, 1), generado
+    con ``seed``, que indica la posición de su duración dentro del intervalo,
+    y su duración es ``mínimo + floor(q · (máximo - mínimo))``. Con la misma
+    semilla, los tres catálogos usan los mismos números, de modo que solo
+    cambia la amplitud del intervalo y cada actividad mantiene su posición.
 
     Args:
         base_resources (list): Lista de actividades sin duración.
         name (str): Nombre del catálogo de duraciones.
-        seed (int): Semilla de los cuantiles.
+        seed (int): Semilla de los números aleatorios que fijan la posición de cada actividad.
 
     Returns:
         list: Lista de actividades con su duración en minutos.
@@ -80,10 +80,10 @@ def with_duration(base_resources, name, seed=DURATION_SEED):
     if name not in DURATIONS:
         raise ValueError(f"Catálogo de duraciones desconocido: {name}")
 
-    # Generamos un cuantil por actividad y lo escalamos al intervalo del catálogo
+    # Generamos un número aleatorio por actividad y lo escalamos al intervalo del catálogo
     low, high = DURATIONS[name]
-    quantiles = np.random.default_rng(seed).random(len(base_resources))
-    durations = low + np.floor(quantiles * (high - low)).astype(int)
+    positions = np.random.default_rng(seed).random(len(base_resources))
+    durations = low + np.floor(positions * (high - low)).astype(int)
 
     return [
         {**resource, "time": int(duration)}
@@ -220,7 +220,7 @@ def build_main_instances():
             resources = eligible_resources(catalogue, student)
 
             if not resources:
-                raise ValueError(f"No hay recursos elegibles para {instance_id}")
+                raise ValueError(f"No hay actividades elegibles para {instance_id}")
 
             instances[instance_id] = {
                 "instance_id": instance_id,
@@ -303,7 +303,7 @@ def build_other_data_instances():
 
             if not resources:
                 raise ValueError(
-                    f"No hay recursos elegibles: réplica {replicate}, {condition}"
+                    f"No hay actividades elegibles: réplica {replicate}, {condition}"
                 )
 
             instance_id = f"R{replicate:02d}_{condition}"
@@ -327,10 +327,10 @@ def build_other_data_instances():
 def zero_delta_summary(instance):
     """Función resumen de actividades con Δ = 0.
 
-    Función usada para contar las actividades de ajuste exacto de una
-    instancia (Δ = 0, mismo curso y nivel que el estudiante) y los minutos que
-    suman, comparados con el tiempo máximo. Estas actividades aportan lo mismo
-    a los dos objetivos, sea cual sea s.
+    Función usada para contar las actividades del curso y el nivel del
+    estudiante (Δ = 0) de una instancia y los minutos que suman, comparados
+    con el tiempo máximo. Estas actividades aportan lo mismo a los dos
+    objetivos, sea cual sea s.
 
     Args:
         instance (dict): Instancia del experimento.
