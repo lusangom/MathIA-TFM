@@ -1,0 +1,12 @@
+,HV,HV,HV,IGD_plus,IGD_plus,IGD_plus
+,NSGA-II vs SPEA2,NSGA-II vs SMS-EMOA,SPEA2 vs SMS-EMOA,NSGA-II vs SPEA2,NSGA-II vs SMS-EMOA,SPEA2 vs SMS-EMOA
+E1_variedad_baja,≈,≈,≈,≈,≈,≈
+E1_variedad_media,≈,≈,≈,≈,≈,≈
+control,≈,≈,≈,−,≈,≈
+E2_alta,≈,≈,≈,≈,≈,≈
+E2_baja,≈,≈,≈,≈,≈,≈
+E3_AACC_Dislexia,≈,≈,≈,≈,≈,≈
+E3_AACC_TDAH,≈,≈,≈,≈,≈,≈
+E3_Dislexia_TDAH,≈,≈,≈,≈,≈,≈
+E3_Dislexia_Discalculia,≈,≈,≈,≈,≈,≈
+E3_TDAH_Discalculia,≈,≈,≈,≈,≈,≈
