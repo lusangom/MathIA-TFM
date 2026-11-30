@@ -18,7 +18,7 @@ Antes de optimizar se descartan las actividades cuyo nivel es inferior al nivel 
 
 ## Algoritmos y número de evaluaciones
 
-Se comparan NSGA-II, SPEA2 y SMS-EMOA (este último, de estado estacionario, con un descendiente por iteración). Todos usan representación binaria, cruce de dos puntos con probabilidad 0,8, bit-flip con probabilidad del operador 1,0 y probabilidad por variable 1/n, reparación aleatoria del límite de tiempo y eliminación de duplicados. La población es de 100 individuos y el criterio de parada es un máximo de 30.000 evaluaciones.
+Se comparan NSGA-II, SPEA2 y SMS-EMOA (este último, de estado estacionario, con un descendiente por iteración). Todos usan representación binaria, cruce de dos puntos con probabilidad 0,8, bit-flip con probabilidad del operador 1,0 y probabilidad por variable 1/n, reparación aleatoria del límite de tiempo y eliminación de duplicados de pymoo, que repite la generación de descendientes hasta 100 veces para completarlos sin repetidos. La población es de 100 individuos y el criterio de parada es un máximo de 30.000 evaluaciones.
 
 Se realizan 30 runs por algoritmo e instancia (900 runs). La semilla de cada run es `2026 + 1000·i + r`, con `i = 0, …, 9` según el orden de las instancias y `r = 1, …, 30`. Para cada par instancia–run, los tres algoritmos parten de la misma población inicial. Los frentes de distintos runs no se unen.
 
@@ -26,11 +26,11 @@ Se realizan 30 runs por algoritmo e instancia (900 runs). La semilla de cada run
 
 Dentro de cada instancia, los objetivos se transforman en pérdidas normalizadas con límites comunes a los tres algoritmos, calculados con los candidatos factibles de todos los runs. HV (con punto de referencia 1,1 en los dos objetivos) es el indicador principal. IGD+ es complementario y se calcula frente a la unión no dominada de los candidatos de la instancia, que solo se usa como referencia de cálculo y no se presenta como frente de ningún run.
 
-La comparación es pareada por instancia y run mediante el *Wilcoxon signed-rank test* bilateral, y la corrección de Holm ajusta las tres comparaciones por pares de cada instancia e indicador, con α = 0,05. El número de puntos del frente no es una medida de calidad, pero indica si en un run existe intercambio entre los dos objetivos.
+La comparación es pareada por instancia y run mediante el *Wilcoxon signed-rank test* bilateral, y la corrección de Holm ajusta las tres comparaciones por pares de cada instancia e indicador, con α = 0,05. Como resumen se calcula la media de HV e IGD+ de cada algoritmo en cada instancia, y los contrastes se resumen con un símbolo por pareja: + si el primer algoritmo es significativamente mejor, − si es peor y ≈ si no hay diferencias significativas. El número de puntos del frente, contado como pares (f1, f2) distintos porque varias selecciones pueden tener los mismos valores, no es una medida de calidad, pero indica si en un run existe intercambio entre los dos objetivos.
 
 ## Propuesta de actividades para un estudiante
 
-Se elige el algoritmo con mejor rango medio de HV y, entre los runs 1 a 10 de ese algoritmo en el caso de referencia, el de mayor HV. Sobre su frente se aplica `HighTradeoffPoints` con los objetivos normalizados para escoger una propuesta, que se describe con los análisis A1–A6: cobertura de áreas, niveles, cursos, teoría y práctica, uso del tiempo y aportación de cada área a cada objetivo.
+Se elige el algoritmo con la mejor media de HV en más instancias y, entre los runs 1 a 10 de ese algoritmo en el caso de referencia, el de mayor HV. Sobre su frente se aplica `HighTradeoffPoints` con los objetivos normalizados para escoger una propuesta, que se describe con los análisis A1–A6: cobertura de áreas, niveles, cursos, teoría y práctica, uso del tiempo y aportación de cada área a cada objetivo.
 
 ## Comprobación con otros datos
 
