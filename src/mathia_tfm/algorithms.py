@@ -185,8 +185,9 @@ def nondominated_indices_max(objectives, tolerance=1e-12):
 def unique_front_indices(objectives):
     """Función índices del frente.
 
-    Función usada para obtener el frente de un conjunto de soluciones: las no
-    dominadas, sin repetir las que tienen los mismos valores de los objetivos.
+    Función usada para obtener los puntos del frente de un conjunto de
+    soluciones: las no dominadas, con un solo punto por cada par de valores de
+    los objetivos, ya que varias selecciones distintas pueden tener los mismos.
 
     Args:
         objectives (np.ndarray): Matriz con los valores de los objetivos, una solución por fila.

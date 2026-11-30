@@ -146,32 +146,76 @@ def paired_tests(df_metrics, algorithms, metrics, instance_ids=None):
     return pd.DataFrame(rows)
 
 
-def rank_tables(df_metrics, metrics):
-    """Función tablas de rangos.
+def mean_tables(df_metrics, algorithms, metrics, instance_ids=None):
+    """Función medias de los indicadores.
 
-    Función usada para ordenar los algoritmos dentro de cada instancia según
-    la mediana de cada indicador (rango 1 para el mejor) y calcular su rango
-    medio. Es un resumen descriptivo, no un contraste.
+    Función usada para calcular la media de cada indicador en los runs de cada
+    algoritmo e instancia, y para indicar qué algoritmo obtiene la mejor media
+    en cada instancia: la mayor en el HV y la menor en el IGD+.
 
     Args:
         df_metrics (pd.DataFrame): Tabla con el HV y el IGD+ de cada run.
+        algorithms (list): Nombres de los algoritmos.
         metrics (list): Nombres de los indicadores.
+        instance_ids (list): Orden de las instancias (opcional, por defecto el de la tabla).
 
     Returns:
-        tuple: Tabla con el rango de cada algoritmo en cada instancia y tabla con su rango medio y mediano.
+        tuple: Tabla de medias, con una fila por instancia y una columna por indicador y algoritmo,
+            y tabla con el algoritmo de mejor media en cada instancia e indicador.
     """
-    tables = []
-    for metric in metrics:
-        # Mediana de cada algoritmo en cada instancia y su rango dentro de la instancia
-        medians = (df_metrics.groupby(["instance_id", "algorithm"])[metric]
-                   .median().reset_index())
-        medians["rank"] = medians.groupby("instance_id")[metric].rank(
-            method="average", ascending=LOWER_IS_BETTER[metric])
-        medians["metric"] = metric
-        tables.append(medians)
+    if instance_ids is None:
+        instance_ids = list(dict.fromkeys(df_metrics.instance_id))
 
-    df_ranks = pd.concat(tables, ignore_index=True)
-    summary = (df_ranks.groupby(["metric", "algorithm"])["rank"]
-               .agg(mean_rank="mean", median_rank="median").reset_index()
-               .sort_values(["metric", "mean_rank"]))
-    return df_ranks, summary
+    means = (df_metrics.groupby(["instance_id", "algorithm"])[metrics].mean()
+             .unstack("algorithm")
+             .reindex(index=instance_ids,
+                      columns=pd.MultiIndex.from_product([metrics, algorithms])))
+
+    # Mejor media de cada instancia: la mayor en el HV y la menor en el IGD+
+    best = pd.DataFrame(index=means.index)
+    for metric in metrics:
+        values = means[metric]
+        best[metric] = values.idxmin(axis=1) if LOWER_IS_BETTER[metric] else values.idxmax(axis=1)
+    return means, best
+
+
+def test_symbols(df_tests, algorithms, metrics, instance_ids=None, alpha=0.05):
+    """Función símbolos de los contrastes.
+
+    Función usada para resumir los contrastes de Wilcoxon con un símbolo por
+    pareja de algoritmos, desde el punto de vista del primero: «+» si es
+    significativamente mejor que el segundo, «−» si es significativamente
+    peor y «≈» si no hay diferencias significativas tras el ajuste de Holm.
+
+    Args:
+        df_tests (pd.DataFrame): Tabla de contrastes obtenida con paired_tests.
+        algorithms (list): Nombres de los algoritmos.
+        metrics (list): Nombres de los indicadores.
+        instance_ids (list): Orden de las instancias (opcional, por defecto el de la tabla).
+        alpha (float): Nivel de significación.
+
+    Returns:
+        pd.DataFrame: Tabla con una fila por instancia y una columna por indicador y pareja de algoritmos.
+    """
+    if instance_ids is None:
+        instance_ids = list(dict.fromkeys(df_tests.instance_id))
+
+    tests = df_tests.set_index(["instance_id", "metric", "algorithm_a", "algorithm_b"])
+    pairs = list(combinations(algorithms, 2))
+    columns = pd.MultiIndex.from_tuples([(metric, f"{alg_a} vs {alg_b}")
+                                         for metric in metrics for alg_a, alg_b in pairs])
+    symbols = pd.DataFrame(index=instance_ids, columns=columns)
+
+    for instance_id in instance_ids:
+        for metric in metrics:
+            for alg_a, alg_b in pairs:
+                test = tests.loc[(instance_id, metric, alg_a, alg_b)]
+                if test.p_holm < alpha:
+                    # Sentido de la diferencia: si la mediana de las diferencias es 0, usamos la media
+                    diff = test.median_diff_a_minus_b or test.mean_diff_a_minus_b
+                    a_is_better = diff < 0 if LOWER_IS_BETTER[metric] else diff > 0
+                    symbol = "+" if a_is_better else "−"
+                else:
+                    symbol = "≈"
+                symbols.loc[instance_id, (metric, f"{alg_a} vs {alg_b}")] = symbol
+    return symbols

@@ -1,8 +1,8 @@
 """Fichero problem.py.
 
 Contiene el modelo biobjetivo del trabajo: el desajuste de cada actividad, su
-utilidad para los dos objetivos, la definición del problema para pymoo y la
-reparación de la restricción de tiempo.
+término en las dos funciones objetivo, la definición del problema para pymoo y
+la reparación de la restricción de tiempo.
 """
 
 import numpy as np
@@ -45,11 +45,12 @@ def resource_delta(resource, student):
 
 
 def objective_weights(resources, student, pair):
-    """Función utilidad de las actividades.
+    """Función términos de los objetivos.
 
-    Función usada para calcular la utilidad de cada actividad para cada uno de
-    los dos objetivos. La utilidad de la actividad i para el objetivo k es
-    u_ik = (1 / GE_j) · s_k / (s_k + Δ_i), donde j es el área de la actividad.
+    Función usada para calcular el término de cada actividad en las dos
+    funciones objetivo, f_k(x) = Σ_j (1 / GE_j) · Σ_{i: a_i = j} s_k / (s_k + Δ_i) · x_i.
+    El término de la actividad i en el objetivo k es (1 / GE_j) · s_k / (s_k + Δ_i),
+    donde j es el área de la actividad.
 
     Args:
         resources (list): Lista de diccionarios con las actividades elegibles.
@@ -57,7 +58,7 @@ def objective_weights(resources, student, pair):
         pair (tuple): Pareja de diagnósticos del estudiante.
 
     Returns:
-        np.ndarray: Matriz de forma (2, n) con la utilidad de cada actividad para cada objetivo.
+        np.ndarray: Matriz de forma (2, n) con el término de cada actividad en cada objetivo.
     """
     weights = np.zeros((len(pair), len(resources)))
 
@@ -94,17 +95,17 @@ def objective_values(x, resources, student, pair):
 
 
 def objective_values_from_weights(x, weights):
-    """Función valores de los objetivos a partir de las utilidades.
+    """Función valores de los objetivos a partir de los términos.
 
-    Función usada para sumar las utilidades de las actividades seleccionadas
-    para cada objetivo. Se suman en orden y de una en una, de modo que los
+    Función usada para sumar los términos de las actividades seleccionadas
+    en cada objetivo. Se suman en orden y de uno en uno, de modo que los
     valores en coma flotante coinciden exactamente con los guardados en los
     resultados del experimento. Por ello no se usa ``np.sum`` ni ``sum``, que
     suman en otro orden y pueden diferir en el último decimal.
 
     Args:
         x (np.ndarray): Vector binario con un 1 en las actividades seleccionadas.
-        weights (np.ndarray): Matriz de forma (2, n) con la utilidad de cada actividad.
+        weights (np.ndarray): Matriz de forma (2, n) con el término de cada actividad en cada objetivo.
 
     Returns:
         np.ndarray: Vector con los valores de f1 y f2.
@@ -112,7 +113,7 @@ def objective_values_from_weights(x, weights):
     selected = np.flatnonzero(np.asarray(x, dtype=bool))
     values = np.zeros(weights.shape[0])
 
-    # Sumamos una a una las utilidades de las actividades seleccionadas
+    # Sumamos uno a uno los términos de las actividades seleccionadas
     for k in range(weights.shape[0]):
         total = 0.0
         for value in weights[k, selected].tolist():
@@ -143,7 +144,7 @@ class AllocationProblem(ElementwiseProblem):
             [resource["time"] for resource in self.resources],
             dtype=float,
         )
-        # Las utilidades no cambian durante la búsqueda, por lo que las calculamos una sola vez
+        # Los términos no cambian durante la búsqueda, por lo que los calculamos una sola vez
         self.weights = objective_weights(self.resources, self.student, self.pair)
 
         super().__init__(

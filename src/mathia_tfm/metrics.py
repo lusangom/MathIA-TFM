@@ -1,7 +1,7 @@
 """Fichero metrics.py.
 
 Contiene la normalización de los objetivos, el cálculo del IGD+ y los
-contrastes estadísticos (test de Wilcoxon y ajuste de Holm).
+tests estadísticos (test de Wilcoxon y ajuste de Holm).
 """
 
 import numpy as np
