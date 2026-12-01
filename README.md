@@ -27,7 +27,6 @@ f_k(x) = Σ_{j∈A} (1 / GE_j) · Σ_{i: a_i = j} s_k / (s_k + (c_i − c) + (�
 | `src/mathia_tfm/metrics.py` | Normalización, IGD+, Wilcoxon y ajuste de Holm |
 | `src/mathia_tfm/experiment.py` | Ejecución de los runs y guardado de los resultados en CSV |
 | `src/mathia_tfm/analysis.py` | HV e IGD+ por run, medias, contrastes y símbolos a partir de los CSV |
-| `docs/protocolo_experimental.md` | Protocolo experimental |
 | `results/experimento/` | Resultados del experimento (ver más abajo) |
 
 El notebook importa todo el código de `src/mathia_tfm/` y, en cada apartado, explica qué hace cada función e indica en qué fichero se encuentra.
@@ -72,11 +71,11 @@ Además, se selecciona y describe una propuesta de actividades del caso de refer
 3. Elige qué hacer en la celda de configuración (apartado 3.1):
 
    ```python
-   EJECUTAR_EXPERIMENTO = False   # True lanza los 900 runs (varias horas)
-   EJECUTAR_OTROS_DATOS = False   # True lanza los 180 runs de la comprobación con otros datos
+   EJECUTAR_EXPERIMENTO = False   # True ejecuta los 900 runs (varias horas)
+   EJECUTAR_OTROS_DATOS = False   # True ejecuta los 180 runs de la comprobación con otros datos
    ```
 
-   Con los valores por defecto, el notebook no relanza el experimento: analiza los resultados guardados en `results/experimento/` y vuelve a escribir en esa carpeta las tablas y figuras del análisis. Si se pone `True`, los resultados nuevos sustituyen a los anteriores. Como las semillas están fijadas, se obtienen los mismos resultados.
+   Con los valores por defecto, el notebook no vuelve a ejecutar el experimento: analiza los resultados guardados en `results/experimento/` y vuelve a escribir en esa carpeta las tablas y figuras del análisis. Si se pone `True`, los resultados nuevos sustituyen a los anteriores. Como las semillas están fijadas, se obtienen los mismos resultados.
 
 4. Ejecuta las celdas en orden.
 
