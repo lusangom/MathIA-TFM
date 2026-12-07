@@ -35,7 +35,7 @@ El notebook importa todo el código de `src/mathia_tfm/` y, en cada apartado, ex
 
 El diseño contiene 12 condiciones en tres bloques. En cada bloque se cambia un factor y los demás se dejan como en el caso de referencia (catálogo con mucha variedad, perfil medio y pareja AACC–Discalculia):
 
-1. **E1 · Variedad de las duraciones:** catálogos con poca variedad `[120, 180)`, con variedad media `[90, 210)` y con mucha variedad `[60, 240)` minutos, todos con la misma media.
+1. **E1 · Variedad de las duraciones:** catálogos con poca variedad `[120, 180)`, con variedad media `[90, 210)` y con mucha variedad `[60, 240)` minutos, todos con la misma media esperada (149,5 minutos), aunque las medias observadas varían ligeramente (de 149,8 a 150,5 minutos en el catálogo).
 2. **E2 · Perfil del estudiante:** necesidad alta (GE 1–5), media (GE 6–10) y baja (GE 11–15).
 3. **E3 · Pareja diagnóstica:** las seis parejas entre AACC (1,0), Dislexia (0,7), TDAH (0,6) y Discalculia (0,5).
 
@@ -52,9 +52,9 @@ El caso de referencia es común a los tres bloques, por lo que las 12 condicione
 | Cruce de dos puntos | probabilidad 0,8 |
 | Mutación bit-flip | probabilidad por variable 1/n |
 
-Para cada instancia y run, los tres algoritmos parten de la misma población inicial. Cada run conserva su propio frente y no se combinan soluciones de runs distintos. HV es el indicador principal e IGD+ el complementario. Los algoritmos se comparan con el *Wilcoxon signed-rank test* pareado y la corrección de Holm, por instancia e indicador.
+Para cada instancia y run, los tres algoritmos parten de la misma población inicial. Cada run conserva su propio frente y no se combinan soluciones de runs distintos. HV es el indicador principal e IGD+ el complementario. Los algoritmos se comparan con el *Wilcoxon signed-rank test* pareado y la corrección de Holm, por instancia e indicador. Los dos indicadores se calculan con los objetivos normalizados con los límites de cada instancia, que salen de las soluciones factibles de todos sus runs y algoritmos. La referencia del IGD+ son las soluciones no dominadas de ese conjunto, es decir, lo mejor encontrado y no el frente de Pareto verdadero. La corrección de Holm se aplica a las tres comparaciones de cada instancia e indicador, y el símbolo ≈ indica que no se detecta una diferencia significativa, no que los algoritmos sean equivalentes.
 
-Además, se selecciona y describe una propuesta de actividades del caso de referencia, y la comprobación con otros datos repite el caso de referencia y `E2_alta` con tres catálogos y estudiantes nuevos (180 runs).
+Además, se selecciona y describe una propuesta de actividades del caso de referencia (del run de mayor HV, entre los runs 1 a 10 fijados de antemano, del algoritmo con la mejor media de HV en más instancias), y la comprobación con otros datos repite el caso de referencia y `E2_alta` con tres catálogos y estudiantes nuevos (180 runs).
 
 ## Ejecución
 
@@ -75,7 +75,7 @@ Además, se selecciona y describe una propuesta de actividades del caso de refer
    EJECUTAR_OTROS_DATOS = False   # True ejecuta los 180 runs de la comprobación con otros datos
    ```
 
-   Con los valores por defecto, el notebook no vuelve a ejecutar el experimento: analiza los resultados guardados en `results/experimento/` y vuelve a escribir en esa carpeta las tablas y figuras del análisis. Si se pone `True`, los resultados nuevos sustituyen a los anteriores. Como las semillas están fijadas, se obtienen los mismos resultados.
+   Con los valores por defecto, el notebook no vuelve a ejecutar el experimento: analiza los resultados guardados en `results/experimento/` y vuelve a escribir en esa carpeta las tablas y figuras del análisis. Si se pone `True` y la carpeta ya tiene resultados, los nuevos se guardan en una carpeta nueva con la fecha y la hora de la ejecución (`results/experimento_AAAAMMDD_HHMMSS/`, y `otros_datos_AAAAMMDD_HHMMSS/` para la comprobación con otros datos), de modo que los anteriores no se borran. Como las semillas están fijadas, con las mismas versiones de Python y de las librerías (`requirements.txt`) se obtienen los mismos resultados.
 
 4. Ejecuta las celdas en orden.
 
@@ -94,7 +94,7 @@ Los resultados se guardan en `results/experimento/`:
 | `metricas_HV_IGDplus_por_run.csv` | HV e IGD+ por run |
 | `medias_HV_IGDplus_por_instancia.csv`, `wilcoxon_holm_por_instancia.csv`, `simbolos_wilcoxon_por_instancia.csv` | Medias de los indicadores, contrastes y su resumen con símbolos |
 | `duraciones_E1.png` | Duración de las actividades en los tres catálogos de E1 |
-| `distribucion_HV.png`, `distribucion_IGDplus.png`, `convergencia_HV.png` | Figuras de los indicadores |
+| `distribucion_HV.png`, `distribucion_IGDplus.png`, `convergencia_HV_1.png`, `convergencia_HV_2.png` | Figuras de los indicadores |
 | `frentes_caso_referencia.png`, `frentes_mejor_run_HV.png`, `frentes_E1.png`, `frentes_E2.png`, `frentes_E3.png` | Figuras de los frentes de Pareto |
 | `propuesta_*.csv`, `propuesta_frente.png`, `propuesta_analisis.png` | Propuesta escogida y su descripción (A1–A6) |
 | `otros_datos/` | Resultados de la comprobación con otros datos |
