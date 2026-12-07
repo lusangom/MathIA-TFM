@@ -46,8 +46,9 @@ def compute_run_metrics(instances, df_runs, df_candidates, df_fronts):
     de cada instancia, todos los algoritmos comparten la normalización: los
     límites se calculan con los candidatos factibles de todos sus runs. La
     referencia del IGD+ es el conjunto de soluciones no dominadas de esos
-    candidatos. Solo se usa para calcular el indicador y nunca se presenta
-    como el frente de un run.
+    candidatos, es decir, lo mejor encontrado en la instancia y no el frente
+    de Pareto verdadero, que no se conoce. Solo se usa para calcular el
+    indicador y nunca se presenta como el frente de un run.
 
     Args:
         instances (dict): Instancias del experimento.
@@ -185,7 +186,9 @@ def test_symbols(df_tests, algorithms, metrics, instance_ids=None, alpha=0.05):
     Función usada para resumir los contrastes de Wilcoxon con un símbolo por
     pareja de algoritmos, desde el punto de vista del primero: «+» si es
     significativamente mejor que el segundo, «−» si es significativamente
-    peor y «≈» si no hay diferencias significativas tras el ajuste de Holm.
+    peor y «≈» si no se detecta una diferencia significativa tras el ajuste
+    de Holm. El símbolo «≈» no indica que los dos algoritmos sean
+    equivalentes, sino que el test no ha encontrado una diferencia.
 
     Args:
         df_tests (pd.DataFrame): Tabla de contrastes obtenida con paired_tests.

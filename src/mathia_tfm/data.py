@@ -238,7 +238,8 @@ def build_main_instances():
             "instance_id": instance_id,
         })
 
-    # E1: cambiamos la variedad de las duraciones del catálogo
+    # E1: cambiamos la variedad de las duraciones del catálogo. El estudiante es siempre el de
+    # necesidad media: "media" es el perfil, no el catálogo con variedad media
     for duration in DURATIONS:
         instance_id = "control" if duration == REFERENCE_CATALOGUE else f"E1_{duration}"
         register(
@@ -254,7 +255,7 @@ def build_main_instances():
             "E2", f"Perfil {profile}",
         )
 
-    # E3: cambiamos la pareja de diagnósticos
+    # E3: cambiamos la pareja de diagnósticos, con el catálogo de referencia y el perfil medio
     for pair in combinations(DIAGNOSTICS, 2):
         instance_id = (
             "control"

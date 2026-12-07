@@ -22,7 +22,7 @@ T_MAX = 8100
 STUDENT_COURSE = 2
 
 # Catálogos del bloque E1: intervalos semiabiertos [mínimo, máximo) en minutos,
-# con la misma media (149,5) y distinta variedad. A cada actividad se le asigna
+# con la misma media esperada (149,5) y distinta variedad. A cada actividad se le asigna
 # un único número aleatorio entre 0 y 1 (semilla DURATION_SEED), que indica la
 # posición de su duración dentro del intervalo y es el mismo en los tres
 # catálogos, de modo que entre catálogos solo cambia la amplitud.
