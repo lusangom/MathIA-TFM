@@ -1,11 +1,11 @@
 Instancia,Catálogo,Duraciones (min),Perfil,Pareja,Actividades elegibles
-E1_variedad_baja,poca variedad,120 a 180,media,AACC + Discalculia,293
-E1_variedad_media,variedad media,90 a 210,media,AACC + Discalculia,293
-control,mucha variedad,60 a 240,media,AACC + Discalculia,293
-E2_alta,mucha variedad,60 a 240,alta,AACC + Discalculia,476
-E2_baja,mucha variedad,60 a 240,baja,AACC + Discalculia,156
-E3_AACC_Dislexia,mucha variedad,60 a 240,media,AACC + Dislexia,293
-E3_AACC_TDAH,mucha variedad,60 a 240,media,AACC + TDAH,293
-E3_Dislexia_TDAH,mucha variedad,60 a 240,media,Dislexia + TDAH,293
-E3_Dislexia_Discalculia,mucha variedad,60 a 240,media,Dislexia + Discalculia,293
-E3_TDAH_Discalculia,mucha variedad,60 a 240,media,TDAH + Discalculia,293
+E1_variedad_baja,poca variedad,120 a 179,media,AACC + Discalculia,293
+E1_variedad_media,variedad media,90 a 209,media,AACC + Discalculia,293
+control,mucha variedad,60 a 239,media,AACC + Discalculia,293
+E2_alta,mucha variedad,60 a 239,alta,AACC + Discalculia,476
+E2_baja,mucha variedad,60 a 239,baja,AACC + Discalculia,156
+E3_AACC_Dislexia,mucha variedad,60 a 239,media,AACC + Dislexia,293
+E3_AACC_TDAH,mucha variedad,60 a 239,media,AACC + TDAH,293
+E3_Dislexia_TDAH,mucha variedad,60 a 239,media,Dislexia + TDAH,293
+E3_Dislexia_Discalculia,mucha variedad,60 a 239,media,Dislexia + Discalculia,293
+E3_TDAH_Discalculia,mucha variedad,60 a 239,media,TDAH + Discalculia,293
