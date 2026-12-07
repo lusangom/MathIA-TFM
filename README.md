@@ -4,7 +4,7 @@ Código y experimentos del Trabajo Fin de Máster sobre selección personalizada
 
 ## Objetivo
 
-El objetivo del proyecto es diseñar e implementar un sistema que seleccione actividades de refuerzo de Matemáticas adaptadas a estudiantes de Educación Secundaria con dos diagnósticos, y comparar distintos algoritmos evolutivos multiobjetivo en la resolución de este problema. Cada actividad tiene un curso, un área matemática, un nivel de dificultad, un tipo (teoría o práctica) y una duración.
+El objetivo del proyecto es diseñar e implementar un sistema que seleccione actividades de refuerzo de Matemáticas adaptadas a estudiantes de Educación Secundaria con dos diagnósticos de necesidades educativas, como altas capacidades y discalculia, y comparar distintos algoritmos evolutivos multiobjetivo en la resolución de este problema. Como en el modelo de Hernández, Franulic y Jiménez (2026), cada actividad tiene un curso, un área matemática (Números, Álgebra, Geometría, Estadística o Funciones), un nivel de dificultad, un tipo (teoría o práctica) y una duración.
 
 Se maximizan a la vez las utilidades de la selección para los dos diagnósticos, con la función objetivo que proponen Hernández, Franulic y Jiménez (2026) para estudiantes con varios diagnósticos ([arXiv:2607.23316](https://arxiv.org/abs/2607.23316)):
 
