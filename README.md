@@ -54,7 +54,7 @@ El caso de referencia es común a los tres bloques, por lo que las 12 condicione
 
 Para cada instancia y run, los tres algoritmos parten de la misma población inicial. Cada run conserva su propio frente y no se combinan soluciones de runs distintos. HV es el indicador principal e IGD+ el complementario. Los algoritmos se comparan con el *Wilcoxon signed-rank test* pareado y la corrección de Holm, por instancia e indicador. Los dos indicadores se calculan con los objetivos normalizados con los límites de cada instancia, que salen de las soluciones factibles de todos sus runs y algoritmos. La referencia del IGD+ son las soluciones no dominadas de ese conjunto, es decir, lo mejor encontrado y no el frente de Pareto verdadero. La corrección de Holm se aplica a las tres comparaciones de cada instancia e indicador, y el símbolo ≈ indica que no se detecta una diferencia significativa, no que los algoritmos sean equivalentes.
 
-Además, se selecciona y describe una propuesta de actividades del caso de referencia (del run de mayor HV, entre los runs 1 a 10 fijados de antemano, del algoritmo con la mejor media de HV en más instancias), y la comprobación con otros datos repite el caso de referencia y `E2_alta` con tres catálogos y estudiantes nuevos (180 runs).
+Además, se selecciona y describe una propuesta de actividades del caso de referencia (del run de mayor HV entre los runs 1 a 10 del algoritmo con la mejor media de HV en más instancias), y la comprobación con otros datos repite el caso de referencia y `E2_alta` con tres catálogos y estudiantes nuevos (180 runs).
 
 ## Ejecución
 
