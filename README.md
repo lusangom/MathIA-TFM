@@ -75,7 +75,7 @@ Además, se selecciona y describe una propuesta de actividades del caso de refer
    EJECUTAR_OTROS_DATOS = False   # True ejecuta los 180 runs de la comprobación con otros datos
    ```
 
-   Con los valores por defecto, el notebook no vuelve a ejecutar el experimento: analiza los resultados guardados en `results/experimento/` y vuelve a escribir en esa carpeta las tablas y figuras del análisis. Si se pone `True` y la carpeta ya tiene resultados, los nuevos se guardan en una carpeta nueva con la fecha y la hora de la ejecución (`results/experimento_AAAAMMDD_HHMMSS/`, y `otros_datos_AAAAMMDD_HHMMSS/` para la comprobación con otros datos), de modo que los anteriores no se borran. Como las semillas están fijadas, con las mismas versiones de Python y de las librerías (`requirements.txt`) se obtienen los mismos resultados.
+   Con los valores por defecto, el notebook no vuelve a ejecutar el experimento: analiza los resultados guardados en `results/experimento/` y vuelve a escribir en esa carpeta las tablas y figuras del análisis. Si se pone `True` y la carpeta ya tiene resultados, los nuevos se guardan en una carpeta nueva con la fecha y la hora de la ejecución (`results/experimento_AAAAMMDD_HHMMSS/`, y `otros_datos_AAAAMMDD_HHMMSS/` para la comprobación con otros datos), de modo que los anteriores no se borran. Además, los experimentos son reproducibles. Como las semillas están fijadas, con las mismas versiones de Python y de las librerías (`requirements.txt`) se obtienen los mismos resultados que los guardados en `results/experimento/`.
 
 4. Ejecuta las celdas en orden.
 
