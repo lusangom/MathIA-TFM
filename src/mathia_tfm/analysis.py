@@ -28,7 +28,7 @@ def read_results_csv(path):
 
     Función usada para leer un CSV de resultados conservando los cromosomas y
     los identificadores como texto. Sin ``dtype=str``, pandas convierte
-    «0010…» en un número y se pierden los ceros iniciales del cromosoma.
+    "0010…" en un número y se pierden los ceros iniciales del cromosoma.
 
     Args:
         path (Path): Ruta del fichero CSV.
@@ -184,10 +184,10 @@ def test_symbols(df_tests, algorithms, metrics, instance_ids=None, alpha=0.05):
     """Función símbolos de los contrastes.
 
     Función usada para resumir los contrastes de Wilcoxon con un símbolo por
-    pareja de algoritmos, desde el punto de vista del primero: «+» si es
-    significativamente mejor que el segundo, «−» si es significativamente
-    peor y «≈» si no se detecta una diferencia significativa tras el ajuste
-    de Holm. El símbolo «≈» no indica que los dos algoritmos sean
+    pareja de algoritmos, desde el punto de vista del primero: "+" si es
+    significativamente mejor que el segundo, "−" si es significativamente
+    peor y "≈" si no se detecta una diferencia significativa tras el ajuste
+    de Holm. El símbolo "≈" no indica que los dos algoritmos sean
     equivalentes, sino que el test no ha encontrado una diferencia.
 
     Args:

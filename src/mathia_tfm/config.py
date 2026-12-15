@@ -42,7 +42,7 @@ DURATION_SEED = 700
 REFERENCE_CATALOGUE = "variedad_alta"
 
 # Evaluación global GE_j por área: (mínimo, máximo, semilla). Un GE bajo indica
-# más necesidad de refuerzo, de modo que el perfil «alta» tiene los GE más bajos.
+# más necesidad de refuerzo, de modo que el perfil "alta" tiene los GE más bajos.
 PROFILES = {
     "alta": (1, 5, 11),
     "media": (6, 10, 22),
