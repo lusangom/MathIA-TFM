@@ -145,7 +145,7 @@ def run_algorithm(problem, name, initial_individuals, seed, max_evals,
         verbose=False,
     )
 
-    # pymoo trabaja con una copia del algoritmo, por lo que el registro del HV está en result
+    # pymoo usa una copia del algoritmo, por lo que el registro del HV está en result
     result.algorithm.callback.finalize(result.algorithm)
     hv_history = result.algorithm.callback.records
 
